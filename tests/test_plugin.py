@@ -11,9 +11,9 @@ REPO_ROOT = Path(__file__).resolve().parents[1]
 class PluginTests(unittest.TestCase):
     def test_plugin_tracks_collection_version_and_skill_root(self) -> None:
         manifest = json.loads((REPO_ROOT / "plugin.json").read_text())
-        project = tomllib.loads((REPO_ROOT / "pyproject.toml").read_text())
+        release = tomllib.loads((REPO_ROOT / "release.toml").read_text())
         self.assertEqual(manifest["name"], "rmkr-skills")
-        self.assertEqual(manifest["version"], project["project"]["version"])
+        self.assertEqual(manifest["version"], release["version"])
         self.assertEqual(
             manifest["$schema"],
             "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",

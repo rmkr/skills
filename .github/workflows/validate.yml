@@ -12,9 +12,13 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    outputs:
+      publish: ${{ steps.release-check.outputs.publish }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -30,20 +34,28 @@ jobs:
       - name: Run tooling tests
         run: python -m unittest discover -s tests -v
 
+      - name: Check for a collection version bump
+        id: release-check
+        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        run: |
+          publish=$(python scripts/release.py --check-version-bump)
+          printf 'publish=%s\n' "$publish" >> "$GITHUB_OUTPUT"
+
   release:
     needs: validate
-    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+    if: needs.validate.outputs.publish == 'true'
     runs-on: ubuntu-latest
     permissions:
       contents: write
     concurrency:
       group: release-main
-      cancel-in-progress: false
+      queue: max
     steps:
       - name: Check out validated commit
         uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
