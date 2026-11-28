@@ -2,6 +2,12 @@
 
 This log starts at version 0.3.0. Earlier changes are in the Git history.
 
+## Unreleased
+
+### Changed
+
+- Validated `main` is the rolling development channel. Stable releases are published when a dedicated version-bump PR merges and passes checks. The collection version lives in `release.toml`.
+
 ## 0.5.1
 
 ### Added

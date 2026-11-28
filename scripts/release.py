@@ -1,7 +1,9 @@
 from __future__ import annotations
 
+import argparse
 import json
 import os
+from pathlib import Path
 import re
 import subprocess
 import tomllib
@@ -23,25 +25,77 @@ def github(*arguments: str, data: dict | None = None):
     return json.loads(result.stdout)
 
 
-def main() -> int:
-    if os.environ.get("GITHUB_REF") != "refs/heads/main" or os.environ.get(
-        "GITHUB_EVENT_NAME"
-    ) not in {"push", "workflow_dispatch"}:
-        raise SystemExit("Release publication requires a main push or manual run.")
+def git(*arguments: str) -> str:
+    return subprocess.run(
+        ["git", *arguments],
+        cwd=default_repo_root(),
+        stdout=subprocess.PIPE,
+        text=True,
+        check=True,
+    ).stdout.strip()
 
-    version = tomllib.loads(
-        (default_repo_root() / "pyproject.toml").read_text()
-    )["project"]["version"]
-    if not re.fullmatch(r"\d+\.\d+\.\d+", version):
+
+def version_number(version: str) -> tuple[int, ...]:
+    if not isinstance(version, str) or not re.fullmatch(
+        r"[0-9]+\.[0-9]+\.[0-9]+", version
+    ):
         raise SystemExit("The collection release version must have three numeric parts.")
+    return tuple(int(part) for part in version.split("."))
+
+
+def version_at_commit(commit: str) -> str:
+    if git("ls-tree", commit, "--", "release.toml"):
+        return tomllib.loads(git("show", f"{commit}:release.toml"))["version"]
+    # The first push with release.toml compares against the legacy collection version.
+    return tomllib.loads(git("show", f"{commit}:pyproject.toml"))["project"]["version"]
+
+
+def main_still_authorizes(commit: str, version: str) -> bool:
+    git("fetch", "--quiet", "--no-tags", "origin", "refs/heads/main")
+    main_head = git("rev-parse", "FETCH_HEAD")
+    try:
+        git("merge-base", "--is-ancestor", commit, main_head)
+    except subprocess.CalledProcessError as error:
+        if error.returncode != 1:
+            raise
+        print("Skipped release because the validated commit is no longer on main.")
+        return False
+    if version_at_commit(main_head) != version:
+        print("Skipped release because main declares a different collection version.")
+        return False
+    return True
+
+
+def main(*, check_version_bump: bool = False) -> int:
+    if (
+        os.environ.get("GITHUB_REF") != "refs/heads/main"
+        or os.environ.get("GITHUB_EVENT_NAME") != "push"
+    ):
+        raise SystemExit("Release publication requires a main push.")
+
     commit = os.environ["GITHUB_SHA"]
-    if not re.fullmatch(r"[0-9a-f]{40}", commit):
-        raise SystemExit("GITHUB_SHA must identify the validated commit.")
-    endpoint = f"repos/{os.environ['GITHUB_REPOSITORY']}"
-    if github(f"{endpoint}/git/ref/heads/main")["object"]["sha"] != commit:
-        print("Skipped release because main has advanced beyond this run.")
+    event = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())
+    before = event["before"]
+    if not all(re.fullmatch(r"[0-9a-f]{40}", sha) for sha in (commit, before)):
+        raise SystemExit("The push event must identify the validated and previous commits.")
+    if git("rev-parse", "HEAD") != commit:
+        raise SystemExit("The checkout must match the validated commit.")
+    version = tomllib.loads(
+        (default_repo_root() / "release.toml").read_text()
+    )["version"]
+    current = version_number(version)
+    bumped = before != "0" * 40 and current > version_number(version_at_commit(before))
+    if check_version_bump:
+        print("true" if bumped else "false")
+        return 0
+    if not bumped:
+        print("Skipped release because this push did not increase the collection version.")
         return 0
 
+    if not main_still_authorizes(commit, version):
+        return 0
+
+    endpoint = f"repos/{os.environ['GITHUB_REPOSITORY']}"
     tag = f"v{version}"
     pages = github("--paginate", "--slurp", f"{endpoint}/releases?per_page=100")
     existing = next(
@@ -73,6 +127,8 @@ def main() -> int:
         "prerelease": False,
         "make_latest": "true",
     }
+    if not main_still_authorizes(commit, version):
+        return 0
     if existing is None:
         result = github("--method", "POST", f"{endpoint}/releases", data=data)
     else:
@@ -84,4 +140,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--check-version-bump", action="store_true")
+    raise SystemExit(main(check_version_bump=parser.parse_args().check_version_bump))
