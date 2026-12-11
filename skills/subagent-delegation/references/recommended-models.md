@@ -3,7 +3,7 @@
 | Runtime | Apprentice | Technician | Engineer | Architect |
 | --- | --- | --- | --- | --- |
 | Claude Code | `haiku@high` | `sonnet@medium` | `opus@medium` | `opus@high` |
-| Codex | `latest Sol@low` | `latest Sol@medium` | `latest Sol@xhigh` | `latest Astra@xhigh` |
+| Codex | `latest Sol@low` | `latest Sol@medium` | `latest Astra@medium` | `latest Astra@xhigh` |
 
 The table is the source of recommendations for Setup and Forge. Configure any model and effort the active runtime offers. In Claude Code, save an Agent-tool alias (`sonnet`, `opus`, `haiku`, or `fable`) or `inherit`. Also offer `haiku@xhigh` when the live model list shows support. In Codex, resolve a `latest` recommendation to the newest plain release of its model family in the live model list. Skip variants such as `-mini` and save the exact model ID.
 
