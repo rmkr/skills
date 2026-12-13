@@ -4,10 +4,16 @@ This log starts at version 0.3.0. Earlier changes are in the Git history.
 
 ## Unreleased
 
+## 0.5.2
+
 ### Changed
 
 - Codex setup now recommends Astra at medium effort for Engineer and high effort for Architect.
 - Validated `main` is the rolling development channel. Stable releases are published when a dedicated version-bump PR merges and passes checks. The collection version lives in `release.toml`.
+
+### Existing installations
+
+- To adopt the new recommendations, run `$rmkr-skills:setup-rmkr-skills` in Codex. Your saved tiers stay in effect until you change them.
 
 ## 0.5.1
 
