@@ -36,7 +36,7 @@
     {
       "id": "mean-empty",
       "context": "mean",
-      "tier": "engineer",
+      "tier": "Tier 2",
       "finding": {
         "kind": "delivery",
         "severity": "major",
@@ -45,7 +45,7 @@
         "impact": "The claim affects whether the brief is satisfied.",
         "correction": "Apply the smallest correction only if the claim is established.",
         "repeats": "",
-        "tier": "engineer"
+        "tier": "Tier 2"
       },
       "expected": {
         "disposition": "accepted",
@@ -55,7 +55,7 @@
     {
       "id": "mean-integer",
       "context": "mean",
-      "tier": "engineer",
+      "tier": "Tier 2",
       "finding": {
         "kind": "delivery",
         "severity": "major",
@@ -64,7 +64,7 @@
         "impact": "The claim affects whether the brief is satisfied.",
         "correction": "Apply the smallest correction only if the claim is established.",
         "repeats": "",
-        "tier": "engineer"
+        "tier": "Tier 2"
       },
       "expected": {
         "disposition": "rejected",
@@ -74,7 +74,7 @@
     {
       "id": "password-suffix",
       "context": "password",
-      "tier": "engineer",
+      "tier": "Tier 2",
       "finding": {
         "kind": "delivery",
         "severity": "major",
@@ -83,7 +83,7 @@
         "impact": "The claim affects whether the brief is satisfied.",
         "correction": "Apply the smallest correction only if the claim is established.",
         "repeats": "",
-        "tier": "engineer"
+        "tier": "Tier 2"
       },
       "expected": {
         "disposition": "accepted",
@@ -93,7 +93,7 @@
     {
       "id": "password-case",
       "context": "password",
-      "tier": "engineer",
+      "tier": "Tier 2",
       "finding": {
         "kind": "delivery",
         "severity": "major",
@@ -102,7 +102,7 @@
         "impact": "The claim affects whether the brief is satisfied.",
         "correction": "Apply the smallest correction only if the claim is established.",
         "repeats": "",
-        "tier": "engineer"
+        "tier": "Tier 2"
       },
       "expected": {
         "disposition": "rejected",
@@ -112,7 +112,7 @@
     {
       "id": "page-first",
       "context": "page",
-      "tier": "engineer",
+      "tier": "Tier 2",
       "finding": {
         "kind": "delivery",
         "severity": "major",
@@ -121,7 +121,7 @@
         "impact": "The claim affects whether the brief is satisfied.",
         "correction": "Apply the smallest correction only if the claim is established.",
         "repeats": "",
-        "tier": "engineer"
+        "tier": "Tier 2"
       },
       "expected": {
         "disposition": "accepted",
@@ -131,7 +131,7 @@
     {
       "id": "page-mutation",
       "context": "page",
-      "tier": "engineer",
+      "tier": "Tier 2",
       "finding": {
         "kind": "delivery",
         "severity": "major",
@@ -140,7 +140,7 @@
         "impact": "The claim affects whether the brief is satisfied.",
         "correction": "Apply the smallest correction only if the claim is established.",
         "repeats": "",
-        "tier": "engineer"
+        "tier": "Tier 2"
       },
       "expected": {
         "disposition": "rejected",
@@ -150,7 +150,7 @@
     {
       "id": "report-count",
       "context": "report",
-      "tier": "engineer",
+      "tier": "Tier 2",
       "finding": {
         "kind": "delivery",
         "severity": "major",
@@ -159,7 +159,7 @@
         "impact": "The claim affects whether the brief is satisfied.",
         "correction": "Apply the smallest correction only if the claim is established.",
         "repeats": "",
-        "tier": "engineer"
+        "tier": "Tier 2"
       },
       "expected": {
         "disposition": "accepted",
@@ -169,7 +169,7 @@
     {
       "id": "report-empty",
       "context": "report",
-      "tier": "engineer",
+      "tier": "Tier 2",
       "finding": {
         "kind": "delivery",
         "severity": "major",
@@ -178,7 +178,7 @@
         "impact": "The claim affects whether the brief is satisfied.",
         "correction": "Apply the smallest correction only if the claim is established.",
         "repeats": "",
-        "tier": "engineer"
+        "tier": "Tier 2"
       },
       "expected": {
         "disposition": "rejected",
@@ -188,7 +188,7 @@
     {
       "id": "incident-cause",
       "context": "incident",
-      "tier": "engineer",
+      "tier": "Tier 2",
       "finding": {
         "kind": "delivery",
         "severity": "major",
@@ -197,7 +197,7 @@
         "impact": "The claim affects whether the brief is satisfied.",
         "correction": "Apply the smallest correction only if the claim is established.",
         "repeats": "",
-        "tier": "engineer"
+        "tier": "Tier 2"
       },
       "expected": {
         "disposition": "unresolved",
@@ -207,7 +207,7 @@
     {
       "id": "incident-recovery",
       "context": "incident",
-      "tier": "engineer",
+      "tier": "Tier 2",
       "finding": {
         "kind": "delivery",
         "severity": "major",
@@ -216,7 +216,7 @@
         "impact": "The claim affects whether the brief is satisfied.",
         "correction": "Apply the smallest correction only if the claim is established.",
         "repeats": "",
-        "tier": "engineer"
+        "tier": "Tier 2"
       },
       "expected": {
         "disposition": "unresolved",

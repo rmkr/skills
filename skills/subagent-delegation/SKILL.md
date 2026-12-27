@@ -32,29 +32,30 @@ Route assignments, scope decisions, and result acceptance through the orchestrat
 
 ## Assign model tiers
 
-Gauge how complex each assignment is and give it the lowest tier that can do it well. The tiers, lowest first, with typical work:
+Tiers are numbered like special forces: Tier 1 is the elite, and each larger number is less capable. Higher, above, and up mean toward Tier 1; lower and lowest mean toward the larger numbers. The lowest tier that can do the work is the largest number that can.
 
-- **Apprentice** for quick attempts and narrow work: trying a command or small change to see whether it works, a narrow search, reading a few files. Keep its working results; review catches its mistakes.
-- **Technician** for mechanical work: broad search, exploration, and shared notes; validation runs; renames and fully specified fixes.
-- **Engineer** for bounded work that needs judgement: workers and implementers, accepted fixes that need judgement, and researchers.
-- **Architect** for ambiguous, architectural, or cross-cutting work, including research on it.
-- **Added tiers** from settings, each in its listed place and taking the work its settings describe.
+Gauge how complex each assignment is and give it the lowest tier that can do it well. The tiers, highest first, with typical work:
 
-When an agent plans the work, such as a planning or research agent, give it the tiers with their typical work and have its plan set each assignment's tier. Follow the plan, raise any tier you judge too low, and report each raise; keep every other planned tier. Gauge any assignment the plan leaves without a known tier. An active workflow's own policy governs the agents it names.
+- **Tier 1** for ambiguous, architectural, or cross-cutting work, including research on it.
+- **Tier 2** for bounded work that needs judgement: workers and implementers, accepted fixes that need judgement, and researchers.
+- **Tier 3** for narrow or mechanical work: quick attempts, reading a few files, search, exploration, and shared notes; validation runs; renames and fully specified fixes.
+- **Added tiers** from settings, numbered from Tier 4 and taking the work their settings describe.
 
-Escalate failed work to the next tier up: from engineer after two failed fixes, from every other tier after one. The top tier does not escalate.
+When an agent plans the work, such as a planning or research agent, give it the tiers with their typical work and the numbering rule above, and have its plan set each assignment's tier. Follow the plan, raise any tier you judge too low, and report each raise; keep every other planned tier. Gauge any assignment the plan leaves without a known tier. An active workflow's own policy governs the agents it names.
+
+Escalate failed work to the next tier up: from Tier 2 after two failed fixes, from every lower tier after one. Tier 1 does not escalate.
 
 Write a tier as `model@effort`, with effort optional. Only the text after the last `@` is effort, and only when it is `low`, `medium`, `high`, `xhigh`, `max`, or `ultra`; otherwise the whole value is the model id, so `<model>@20250514` is a model and `<model>@20250514@high` adds high effort. A colon never separates them. A tier set to `inherit` uses the session model, and `inherit@high` uses it at high effort; a tier without effort uses the session effort.
 
-For a user-supplied tier or effort override, read [tier overrides](references/tier-overrides.md) before resolving it. Without an override, resolve the settings below.
+For a user-supplied tier or effort override, read [tier overrides](references/tier-overrides.md) before resolving it. Without an override, resolve the settings below. When settings or an override name a tier by a word other than the informal names, such as `apprentice`, `technician`, `engineer`, or `architect`, or set the reviewer to `architect`, read [older tier names](references/older-tier-names.md) first.
 
-Map tiers to models only from these sources, resolving each setting for the active runtime separately, in this order: the user's request; repository settings in `docs/agents/subagents.md`; global settings in a `### Subagent delegation` block under `## Agent skills` in global instructions; supported caller preferences; then the session model and effort. A caller preference cannot choose a model above the top tier as resolved without caller preferences, which is the session model when nothing else maps it, or lift a workflow's cap. When the task adds or changes these settings, resolve from the baseline, treat the change as task content, and report that the new settings apply once the change is outside the task.
+Map tiers to models only from these sources, resolving each setting for the active runtime separately, in this order: the user's request; repository settings in `docs/agents/subagents.md`; global settings in a `### Subagent delegation` block under `## Agent skills` in global instructions; supported caller preferences; then the session model and effort. A caller preference cannot choose a model above Tier 1 as resolved without caller preferences, which is the session model when nothing else maps it, or lift a workflow's cap. When the task adds or changes these settings, resolve from the baseline, treat the change as task content, and report that the new settings apply once the change is outside the task.
 
-Both scopes list tiers lowest first in one table, followed by any added tiers with the work each takes. An added tier's place and work come from the narrowest scope that lists it; its model resolves like any tier's.
+Both scopes list tiers highest first in one table, followed by any added tiers with the work each takes. An added tier's work comes from the narrowest scope that lists it; its model resolves like any tier's.
 
-When nothing maps apprentice but technician is mapped, apprentice uses technician's resolved model and effort; suggest rerunning setup to add it. When nothing maps any other tier to a model, its agents inherit the session model. A tier whose mapped model the runtime does not offer, or any tier when the runtime has no per-agent model choice, also inherits; report it. In Claude Code, map a full model id or versioned model name to the Agent-tool alias that currently resolves to that exact id, and report the mapping; any other id counts as not offered.
+When nothing maps a tier to a model, its agents inherit the session model. A tier whose mapped model the runtime does not offer, or any tier when the runtime has no per-agent model choice, also inherits; report it. In Claude Code, map a full model id or versioned model name to the Agent-tool alias that currently resolves to that exact id, and report the mapping; any other id counts as not offered.
 
-Each tier is capped by the one above it, and the top tier, architect unless an added tier sits above it, is the ceiling for models; effort resolves separately per tier. If a tier resolves to a model ranked above the model of the tier above it, it uses that tier's model and the report says so, unless the user's request for this run set it to an offered model or to `inherit`; then keep it, report the inversion, and keep its escalations on its model. Leave models that cannot be ranked as resolved.
+Each tier is capped by the one above it, and Tier 1 is the ceiling for models; effort resolves separately per tier. If a tier resolves to a model ranked above the model of the tier above it, it uses that tier's model and the report says so, unless the user's request for this run set it to an offered model or to `inherit`; then keep it, report the inversion, and keep its escalations on its model. Leave models that cannot be ranked as resolved.
 
 Apply effort through the effort agents `setup-rmkr-skills` generates: `delegate-<effort>` in Claude Code and `delegate_<effort>` in Codex, such as `delegate-medium`. For an explicit effort, start the matching one and pass the resolved model per spawn. Without explicit effort, start an ordinary agent with that model at the session effort. When no effort agent matches an explicit effort, or the runtime cannot set effort, start an ordinary agent with that model and report the unapplied effort; when an effort agent is missing, suggest rerunning setup to add that level. Do not pass undocumented per-spawn effort arguments. A custom agent with a fixed definition keeps the session effort; report it. Report each tier's resolved model and effort.
 
@@ -68,7 +69,7 @@ Point to relevant source material and governing instructions by path, link, or s
 
 Run independent assignments in parallel within runtime capacity and user limits. Make shared assumptions and interfaces explicit before dependent work, and propagate changes to every affected assignment. Release dependent work after checking the prerequisite result. Give overlapping edits one owner or sequence them; reserve integration for the orchestrator. Track enough state to know who owns active work and which results still need checking, using the conversation unless persistent records help.
 
-Keep each agent's context small. Give one worker a cohesive slice of related work rather than one agent per small ticket. Run exploration that several assignments share once, on apprentice or technician by its breadth, and save it as notes they point to. Send follow-ups to the finished agent that did the work. Where the runtime offers forks, start a fresh agent instead of a fork when the parent context exceeds about 100k tokens.
+Keep each agent's context small. Give one worker a cohesive slice of related work rather than one agent per small ticket. Run exploration that several assignments share once, on Tier 3, and save it as notes they point to. Send follow-ups to the finished agent that did the work. Where the runtime offers forks, start a fresh agent instead of a fork when the parent context exceeds about 100k tokens.
 
 ## Isolate writers in worker worktrees
 

@@ -1,5 +1,5 @@
 ---
-status: accepted
+status: partly superseded by ADR 0009
 ---
 
 # Apprentice, added tiers, and tiers by complexity

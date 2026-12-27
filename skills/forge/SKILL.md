@@ -46,12 +46,12 @@ Reuse the active task's acceptance criteria, ownership, baseline, and evidence. 
 
 Take model tiers, their settings, and effort agents from delegation's "Assign model tiers". Under its workflow-policy rule, this reviewer policy governs the adversarial reviewer; under its custom-agent rule, the strict reviewer keeps the session effort:
 
-- The adversarial reviewer and its re-reviews use architect at `build` and whenever the target meets delegation's architect conditions. Otherwise they use the session model and effort, capped at architect; if the session model cannot be ranked against architect, use architect and report it. A reviewer on architect uses architect's effort. When the reviewer's tier changes during the loop, spawn a new reviewer on the new tier.
-- That is the reviewer setting's default, `capped`. `architect` always uses architect, `inherit` always uses the session model, and a model, with optional effort, uses that model. A reviewer model the runtime does not offer falls back to the next settings scope, then to `capped`.
+- The adversarial reviewer and its re-reviews use Tier 1 at `build` and whenever the target meets delegation's Tier 1 conditions. Otherwise they use the session model and effort, capped at Tier 1; if the session model cannot be ranked against Tier 1, use Tier 1 and report it. A reviewer on Tier 1 uses Tier 1's effort. When the reviewer's tier changes during the loop, spawn a new reviewer on the new tier.
+- That is the reviewer setting's default, `capped`. `tier1` always uses Tier 1, `inherit` always uses the session model, and a model, with optional effort, uses that model. A reviewer model the runtime does not offer falls back to the next settings scope, then to `capped`.
 - Set it in the Reviewer row of delegation's settings, resolved like a tier, or for one run with `reviewer=`, with or without a review level. Delegation's caller-preference limit applies to the reviewer cap.
 - Report the reviewer's resolved model and effort with the tiers.
 
-Set tiers per finding. Give the reviewers delegation's tiers with their typical work, and have them set each finding's tier: the lowest tier that can verify and fix it well. At `strict`, follow [strict](references/strict.md) instead. Under delegation's planning rule, raise a tier you judge too low and report the raise. The reviewers keep the tiers above. Report each finding's tier and every escalation.
+Set tiers per finding. Give the reviewers delegation's tiers with their typical work and numbering rule, and have them set each finding's tier: the lowest tier that can verify and fix it well. At `strict`, follow [strict](references/strict.md) instead. Under delegation's planning rule, raise a tier you judge too low and report the raise. The reviewers keep the tiers above. Report each finding's tier and every escalation.
 
 ## Set the boundary
 
@@ -81,7 +81,7 @@ Group reports of the same defect under one stable ID, retaining all affected ref
 
 Record the snapshot's revision or content fingerprint. Collect the review result and confirm the current target still matches it before applying findings. If it changed concurrently, reconcile the new content and review that state before claiming completion.
 
-When the target changes source code and `ponytail-review` is installed (plugin installs name it `ponytail:ponytail-review`), add a complexity reviewer on engineer that applies it to the combined target once, after the first clean adversarial review, and again only when later fixes change the source substantially. Complete that specialist assessment within the same round and shared budget. It reports its cuts in the finding format above. Verify each cut; accepted corrections require a remaining round for independent re-review. If it returns no actionable findings, the unchanged state needs no extra review.
+When the target changes source code and `ponytail-review` is installed (plugin installs name it `ponytail:ponytail-review`), add a complexity reviewer on Tier 2 that applies it to the combined target once, after the first clean adversarial review, and again only when later fixes change the source substantially. Complete that specialist assessment within the same round and shared budget. It reports its cuts in the finding format above. Verify each cut; accepted corrections require a remaining round for independent re-review. If it returns no actionable findings, the unchanged state needs no extra review.
 
 If independent review cannot run, disclose the gap. Continue authorized inspection and fixes when useful, but do not label self-review independent or the requested independent loop complete.
 

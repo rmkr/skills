@@ -4,6 +4,23 @@ This log starts at version 0.3.0. Earlier changes are in the Git history.
 
 ## Unreleased
 
+### Changed
+
+- Model tiers are now numbered, with Tier 1 the highest: Architect is Tier 1, Engineer is Tier 2, and Technician is Tier 3. Overrides are `tier1=`, `tier2=`, and `tier3=`, and Forge's `architect` reviewer setting is `tier1`.
+- Added tiers are numbered from Tier 4 and sit below Tier 3. They can no longer have their own names or sit above or between the built-in tiers.
+- Claude Code setup now recommends Opus at every tier: high effort for Tier 1, medium for Tier 2, and low for Tier 3.
+- Codex setup now recommends Astra at low effort for Tier 3, replacing Sol at medium effort. Tier 1 and Tier 2 keep Astra at high and medium effort.
+
+### Removed
+
+- The Apprentice tier. Tier 3 takes its work.
+
+### Existing installations
+
+- Saved settings and overrides that use the older built-in names keep working. Saved Apprentice values and named added tiers are ignored. Your saved models stay in effect until you rerun setup, which renames the settings and offers the new recommendations.
+- Before renaming shared repository settings, update the skills in every runtime that reads them. Earlier versions do not recognize the numbered tiers.
+- If you install skills individually, update Forge, Subagent Delegation, and Setup rmkr skills together.
+
 ## 0.5.2
 
 ### Changed
