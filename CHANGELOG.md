@@ -4,6 +4,8 @@ This log starts at version 0.3.0. Earlier changes are in the Git history.
 
 ## Unreleased
 
+## 0.6.0
+
 ### Changed
 
 - Model tiers are now numbered, with Tier 1 the highest: Architect is Tier 1, Engineer is Tier 2, and Technician is Tier 3. Overrides are `tier1=`, `tier2=`, and `tier3=`, and Forge's `architect` reviewer setting is `tier1`.
@@ -17,7 +19,7 @@ This log starts at version 0.3.0. Earlier changes are in the Git history.
 
 ### Existing installations
 
-- Saved settings and overrides that use the older built-in names keep working. Saved Apprentice values and named added tiers are ignored. Your saved models stay in effect until you rerun setup, which renames the settings and offers the new recommendations.
+- Saved settings and overrides that use the older built-in names keep working. Saved Apprentice values and named added tiers are ignored. Your saved models stay in effect until you rerun setup, which renames the settings and offers the new recommendations. Use `/rmkr-skills:setup-rmkr-skills` in Claude Code and `$rmkr-skills:setup-rmkr-skills` in Codex.
 - Before renaming shared repository settings, update the skills in every runtime that reads them. Earlier versions do not recognize the numbered tiers.
 - If you install skills individually, update Forge, Subagent Delegation, and Setup rmkr skills together.
 
