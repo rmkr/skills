@@ -1,5 +1,5 @@
 ---
-status: partly superseded by ADR 0006
+status: partly superseded by ADRs 0006 and 0009
 ---
 
 # Three model tiers, owned by subagent delegation
