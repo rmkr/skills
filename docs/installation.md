@@ -165,8 +165,6 @@ Choose one command to install individual skills from the development branch:
 
 Choose the skills and agents when prompted. Keep **Symlink** selected if asked for an installation method. This lets agents share one installed copy of each skill.
 
-To install ArtCraft alone with Bun, run `bunx skills@latest add rmkr/skills --skill artcraft --global` once the skill reaches `main`. The skill uses the ArtCraft app interfaces available on the machine.
-
 Install `subagent-delegation` with `forge`. Start a fresh agent session after installation.
 
 See [skills CLI documentation](https://github.com/vercel-labs/skills) for other commands.
