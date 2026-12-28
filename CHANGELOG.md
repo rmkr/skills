@@ -4,6 +4,8 @@ This log starts at version 0.3.0. Earlier changes are in the Git history.
 
 ## Unreleased
 
+## 0.7.0
+
 ### Removed
 
 - The ArtCraft skill.
