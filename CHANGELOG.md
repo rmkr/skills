@@ -4,6 +4,14 @@ This log starts at version 0.3.0. Earlier changes are in the Git history.
 
 ## Unreleased
 
+### Removed
+
+- The ArtCraft skill.
+
+### Existing installations
+
+- Updating the plugin removes ArtCraft. If you installed it individually, run `npx skills@latest remove artcraft --global` or `bunx skills@latest remove artcraft --global`.
+
 ## 0.6.0
 
 ### Changed
