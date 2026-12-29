@@ -4,9 +4,11 @@ This log starts at version 0.3.0. Earlier changes are in the Git history.
 
 ## Unreleased
 
+## 0.7.1
+
 ### Changed
 
-- Persistent Forge `fix` and `build` runs can continue past saved and default round counts. They stop when clean, at an explicit run limit or time or cost limit, after two failed fixes of the same issue, or after two consecutive rounds without verified progress.
+- Persistent Forge `fix` and `build` runs of any length can continue past saved and default round counts. They stop when clean, when they reach an explicit round, time or cost limit, when the same issue survives two fixes, or when two consecutive rounds show no verified progress. Normal runs keep their existing limits.
 
 ## 0.7.0
 
