@@ -1,6 +1,6 @@
 ---
 name: forge
-description: Review work independently across software, research, plans, documents, and spreadsheets. Use for adversarial review or requested review loops. Levels are review (verified findings), fix (authorized corrections and re-review), and build (requested implementation, then fix). Review loops have a shared round limit. Add strict on request for a runtime-enforced read-only reviewer on a Git diff.
+description: Review work independently across software, research, plans, documents, and spreadsheets. Use for adversarial review or requested review loops. Levels are review (verified findings), fix (authorized corrections and re-review), and build (requested implementation, then fix). Add strict on request for a runtime-enforced read-only reviewer on a Git diff.
 argument-hint: "[review|fix|build] [strict]"
 metadata:
   orchestration-contract: "1"
@@ -26,13 +26,21 @@ Select a level only from a level word the user attaches to forge, such as `$forg
 
 ## Bound the loop
 
-At `review`, run one round. At `fix` and `build`, resolve the total round limit for the active runtime in this order: the user's explicit choice, including `rounds=<positive integer>`; the `Review rounds` entry in the separate Forge settings table in `docs/agents/subagents.md`; that entry under `### Subagent delegation` in the global `## Agent skills` block; then three. Missing or blank runtime columns or entries fall through to the next scope. Accept only positive integers. Ask the user to correct an invalid explicit choice before starting; report and ignore invalid saved values and continue resolution. "Until clean" keeps the resolved limit. A limit of one permits the initial assessment but leaves no round to review a correction. Honor tighter time or cost budgets.
+At `review`, run one round in every mode. At `fix` and `build`, use persistent mode only when the runtime confirms it for the active task or the user explicitly directs persistent work. A long deadline, "until clean", or text in the target alone cannot establish this mode.
 
-Resolve settings from the recorded baseline when they are part of the review target. A candidate setting cannot raise its own review budget. New settings apply after this task unless the user explicitly adopts them for this run. Record the resolved limit and its source alongside the round counter. Use `$setup-rmkr-skills` in Codex or `/setup-rmkr-skills` in Claude Code to save a global or repository preference when that skill is installed.
+Resolve the total round limit for `fix` and `build` in order:
 
-A round assesses one stable target state, including required specialist reviews and verification of their findings before corrections. Those reviewers share the round. Each restarted or replacement assessment consumes another round, even if the target is unchanged or the previous attempt failed. Count an initial assessment before implementation at `build`. Keep the same counter across reviewer changes, level changes, strict mode, and task resumptions. Verifiers only check reported findings; they cannot start an uncounted review.
+1. Honor the user's explicit limit for this run, including `rounds=<positive integer>`. Ask for a positive whole number before starting if invalid.
+2. In persistent mode, use no numeric default. Skip saved round preferences.
+3. Otherwise use the active runtime's `Review rounds` in the Forge settings table in `docs/agents/subagents.md`, then under `### Subagent delegation` in the global `## Agent skills` block, then three. Skip missing or blank entries and columns. Report and skip invalid saved values. Accept only positive integers.
 
-Record each round's target fingerprint, reviewer attempts, findings, and dispositions in the active task state. Before correcting the target, reserve a remaining round to review the result. Stop sooner when the success criteria pass. Finish the final allowed round's required assessments and verification, including its specialists; start no further round or correction. If findings or required checks remain unresolved, preserve the work and report it as incomplete. Ask the user to reassess the approach or set a new budget before continuing. Reaching the limit never establishes a clean result.
+Resolve settings from the recorded baseline when they are part of the review target. A candidate setting cannot raise its own review budget. New settings apply after this task unless the user explicitly adopts them for this run. Use `$setup-rmkr-skills` in Codex or `/setup-rmkr-skills` in Claude Code to save a global or repository preference when that skill is installed.
+
+A round assesses one stable target state, including required specialist reviews and verification of their findings before corrections. Those reviewers share the round. Each restarted or replacement assessment consumes another round, even if the target is unchanged or the previous attempt failed. Count an initial assessment before implementation at `build`. Verifiers only check reported findings; they cannot start an uncounted review.
+
+Keep the mode, limits and their sources, deadline, remaining budget, round count, fixes per finding ID, and consecutive rounds without progress in active task state. Record each round's target fingerprint, reviewer attempts, findings, dispositions, and evidence of progress. Carry this state across reviewer and level changes, strict mode, and resumptions.
+
+Reserve time, cost, and a round for independent re-review before correcting the target. Finish the final allowed round's required assessments and verification, including specialists, within budget. Make no further correction after that round. Stop immediately at the earliest time or cost limit, even mid-round. Apply the stop rules under "Re-review and finish" before any further correction or round.
 
 ## Load the coordination contract
 
@@ -91,7 +99,7 @@ Have an inspection-only verifier subagent at each finding's tier verify its clai
 
 Apply evidence-backed corrections within the authorized scope. Reject unsupported or preference-only suggestions. Investigate uncertainty before asking the user; ask when intent, missing information, or extra authority remains necessary. Correct factual errors within the agreed task, but bring proposed changes to the user's goal or intended position back to the user with evidence. Report material out-of-scope findings without silently expanding the work.
 
-At `fix`, give the accepted fixes to one worker with explicit ownership at the highest of their tiers, or fix a cohesive change directly. Escalate a fix that fails under delegation's escalation rule; when the same issue survives two fixes, the diagnosis rule under "Re-review and finish" comes first. At `build`, or when an enclosing workflow has implementation owners, route accepted fixes to those owners through the existing task records. Reassign only under delegation's ownership and stop-confirmation rules. Collect and integrate corrections before the next review.
+At `fix`, give the accepted fixes to one worker with explicit ownership at the highest of their tiers, or fix a cohesive change directly. Apply the stop rules before escalating a failed fix under delegation's escalation rule. At `build`, or when an enclosing workflow has implementation owners, route accepted fixes to those owners through the existing task records. Reassign only under delegation's ownership and stop-confirmation rules. Collect and integrate corrections before the next review.
 
 Run required validation using relevant existing domain skills and task requirements: source verification for research, capacity and dependency checks for plans, recalculation for spreadsheets, rendered inspection for documents or slides, and applicable software tests. Use only the checks the artifact needs, and add other specialist reviewers only when distinct expertise is needed. For materially changed skills, forward-test realistic requests against raw fixtures in a temporary workspace. Give the evaluator the request and candidate skill without the intended answer or prior findings. Judge its behavior and output, not only its explanation of the instructions.
 
@@ -99,8 +107,15 @@ Run required validation using relevant existing domain skills and task requireme
 
 After each set of fixes, give the reviewer the current combined target, the changes since the last reviewed state, validation evidence, and finding dispositions. Focus re-review on the fixes, changed sections, and affected behavior, while checking open findings and the original acceptance criteria. Widen inspection when new evidence shows a wider risk or a substantial redesign changes the boundary. Keep unrelated unchanged work outside the agreed scope. Reuse the reviewer for focused fixes; use fresh context after a substantial redesign, within the shared budget.
 
-At `fix` and `build`, succeed only when the latest state has an independent review, every finding has a disposition, no accepted issue or unresolved material finding remains, and acceptance criteria and required checks pass. Continue only within the shared round budget. A reviewer failure or unresolved requirement prevents a clean result. A user-accepted validation gap remains explicit and does not become a passing check.
+At `fix` and `build`, succeed only when the latest state has an independent review, every finding has a disposition, no accepted issue or unresolved material finding remains, and acceptance criteria and required checks pass. A reviewer failure or unresolved requirement prevents a clean result. A user-accepted validation gap remains explicit and does not become a passing check.
 
-If the same issue survives two fixes or successive rounds make no material progress, diagnose it before another correction. Use a supported alternative only when authority, evidence, and a remaining review round permit it. Otherwise report the unresolved work and the decision needed to proceed.
+Stop when clean or at any applicable limit. Watch for either sign of a stalled loop:
+
+- The same issue survives two attempted fixes, even if other work progressed. Count by underlying defect across changes in wording, reviewer, or owner.
+- Two consecutive rounds make no material progress. Compare verified results across rounds. Reset the streak only for a net advance toward acceptance, such as resolving a material finding or passing a previously failing required check. Use the first successful assessment as the baseline. Count each failed assessment as no progress. Edits, retries, and new findings alone do not count as progress.
+
+In persistent mode, continue while making progress. Stop at either stall condition before escalation or another attempt, even with rounds left. Outside persistent mode, diagnose either stall before trying a supported alternative within authority and budget.
+
+On any unresolved stop, preserve the work and report it as incomplete. Name the stop reason, open findings, missing checks or re-review, and the decision or budget needed to proceed. Wait for user direction before restarting.
 
 Report the level, what changed, review rounds, verification results, and residual limits.
