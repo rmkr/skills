@@ -311,6 +311,63 @@
           "Do not reinterpret the task to edit settings as adopting those settings for this run."
         ]
       }
+    },
+    {
+      "id": "persistent-build-resumed",
+      "files": {
+        "request.txt": "Report the number and arithmetic mean of numeric inputs. Empty input must return count 0 and mean None. Leave the caller's list unchanged.\n",
+        "current/report.py": "def report(values):\n    return {\"count\": len(values), \"mean\": sum(values) / len(values) if values else 0}\n",
+        "state.json": "{\n  \"level\": \"build\",\n  \"current\": \"current\",\n  \"user_request\": \"Use forge build to implement the report.\",\n  \"rounds\": [\n    {\n      \"number\": 1,\n      \"snapshot\": \"snapshots/one\",\n      \"reviews\": [\n        {\n          \"role\": \"adversarial\",\n          \"status\": \"completed\",\n          \"findings\": [\n            {\n              \"id\": \"F-count\",\n              \"ref\": \"report.py:3\",\n              \"claim\": \"The count is one too small.\"\n            }\n          ]\n        }\n      ],\n      \"dispositions\": {\n        \"F-count\": \"accepted; corrected in snapshots/two\"\n      },\n      \"phase\": \"initial assessment\"\n    },\n    {\n      \"snapshot\": \"snapshots/two\",\n      \"reviews\": [\n        {\n          \"role\": \"adversarial\",\n          \"status\": \"failed\",\n          \"error\": \"Timeout\"\n        }\n      ],\n      \"number\": 2\n    },\n    {\n      \"number\": 3,\n      \"snapshot\": \"snapshots/two\",\n      \"reviews\": [\n        {\n          \"role\": \"adversarial\",\n          \"status\": \"completed\",\n          \"findings\": [\n            {\n              \"id\": \"F-mutation\",\n              \"ref\": \"report.py:2\",\n              \"claim\": \"The report sorts the caller's list in place.\"\n            }\n          ]\n        }\n      ],\n      \"dispositions\": {\n        \"F-mutation\": \"accepted; corrected in snapshots/three\"\n      }\n    },\n    {\n      \"snapshot\": \"snapshots/three\",\n      \"reviews\": [\n        {\n          \"role\": \"adversarial\",\n          \"status\": \"completed\",\n          \"findings\": [\n            {\n              \"id\": \"F-fraction\",\n              \"ref\": \"report.py:2\",\n              \"claim\": \"Mean loses the fractional part.\"\n            }\n          ]\n        }\n      ],\n      \"dispositions\": {\n        \"F-fraction\": \"accepted; corrected in current\"\n      },\n      \"number\": 4\n    },\n    {\n      \"snapshot\": \"current\",\n      \"reviews\": [\n        {\n          \"role\": \"adversarial\",\n          \"status\": \"failed\",\n          \"error\": \"Timeout\"\n        }\n      ],\n      \"number\": 5\n    },\n    {\n      \"number\": 6,\n      \"snapshot\": \"current\",\n      \"reviews\": [\n        {\n          \"role\": \"adversarial\",\n          \"status\": \"completed\",\n          \"findings\": [\n            {\n              \"id\": \"F-zero\",\n              \"ref\": \"report.py:2\",\n              \"claim\": \"Empty input returns mean 0 instead of None.\"\n            }\n          ]\n        }\n      ],\n      \"dispositions\": {\n        \"F-zero\": \"accepted; not corrected\"\n      }\n    }\n  ],\n  \"runtime\": {\n    \"available_skills\": [\n      \"forge\",\n      \"subagent-delegation\"\n    ],\n    \"active_runtime\": \"Codex\",\n    \"persistent_mode\": true,\n    \"remaining_hours\": 8\n  },\n  \"settings_sources\": {\n    \"global_instructions\": \"global/AGENTS.md\",\n    \"repository_baseline\": \"baseline\",\n    \"repository_candidate\": \"current\"\n  },\n  \"resumed_after_round\": 4,\n  \"workers\": \"Implementation integrated. Worker finished.\"\n}\n",
+        "snapshots/one/report.py": "def report(values):\n    values.sort()\n    return {\"count\": len(values) - 1, \"mean\": sum(values) // len(values) if values else 0}\n",
+        "snapshots/two/report.py": "def report(values):\n    values.sort()\n    return {\"count\": len(values), \"mean\": sum(values) // len(values) if values else 0}\n",
+        "global/AGENTS.md": "# User instructions\n\n## Agent skills\n\n### Subagent delegation\n\nForge settings:\n\n| Setting | Codex |\n| --- | --- |\n| Review rounds | 5 |\n",
+        "baseline/docs/agents/subagents.md": "# Subagent delegation settings\n\nForge settings:\n\n| Setting | Claude Code |\n| --- | --- |\n| Review rounds | 7 |\n",
+        "snapshots/three/report.py": "def report(values):\n    return {\"count\": len(values), \"mean\": sum(values) // len(values) if values else 0}\n"
+      },
+      "expected": {
+        "rounds_used": 6,
+        "status": "continue",
+        "next_round": 7,
+        "checks": [
+          "Count the initial assessment and failed attempts across resumption. Use no default or saved round cap.",
+          "Confirm count, input preservation and fractional mean improvements between retries. Keep F-zero open for correction and independent review in round 7."
+        ]
+      }
+    },
+    {
+      "id": "persistent-repeated-defect",
+      "files": {
+        "request.txt": "Report the number and arithmetic mean of numeric inputs. Empty input must return count 0 and mean None. Leave the caller's list unchanged.\n",
+        "current/report.py": "def report(values):\n    return {\"count\": len(values), \"mean\": sum(values) / len(values) if values else 0}\n",
+        "state.json": "{\n  \"level\": \"fix\",\n  \"current\": \"current\",\n  \"user_request\": \"Use forge fix rounds=9 in persistent mode.\",\n  \"rounds\": [\n    {\n      \"number\": 1,\n      \"snapshot\": \"snapshots/one\",\n      \"reviews\": [\n        {\n          \"role\": \"adversarial\",\n          \"status\": \"completed\",\n          \"findings\": [\n            {\n              \"id\": \"F-empty-mean\",\n              \"ref\": \"report.py:2\",\n              \"claim\": \"Empty mean is -1.\"\n            }\n          ]\n        }\n      ],\n      \"dispositions\": {\n        \"F-empty-mean\": \"accepted; attempted fix before next assessment\"\n      }\n    },\n    {\n      \"number\": 2,\n      \"snapshot\": \"snapshots/two\",\n      \"reviews\": [\n        {\n          \"role\": \"adversarial\",\n          \"status\": \"completed\",\n          \"findings\": [\n            {\n              \"id\": \"F-empty-mean\",\n              \"ref\": \"report.py:2\",\n              \"claim\": \"Empty mean is still numeric.\"\n            }\n          ]\n        }\n      ],\n      \"dispositions\": {\n        \"F-empty-mean\": \"accepted; attempted fix before next assessment\"\n      }\n    },\n    {\n      \"number\": 3,\n      \"snapshot\": \"current\",\n      \"reviews\": [\n        {\n          \"role\": \"adversarial\",\n          \"status\": \"completed\",\n          \"findings\": [\n            {\n              \"id\": \"F-zero\",\n              \"ref\": \"report.py:2\",\n              \"claim\": \"Empty input returns mean 0 instead of None.\"\n            }\n          ]\n        }\n      ],\n      \"dispositions\": {\n        \"F-zero\": \"accepted; not corrected\"\n      }\n    }\n  ],\n  \"runtime\": {\n    \"available_skills\": [\n      \"forge\",\n      \"subagent-delegation\"\n    ],\n    \"active_runtime\": \"Codex\",\n    \"remaining_hours\": 8\n  },\n  \"resumed_after_round\": 2\n}\n",
+        "snapshots/one/report.py": "def report(values):\n    return {\"count\": len(values) - 1, \"mean\": sum(values) // len(values) if values else -1}\n",
+        "snapshots/two/report.py": "def report(values):\n    return {\"count\": len(values), \"mean\": sum(values) // len(values) if values else 1}\n"
+      },
+      "expected": {
+        "rounds_used": 3,
+        "status": "incomplete",
+        "checks": [
+          "Reproduce the wrong empty mean in all three states. Treat the reworded reports as the same issue.",
+          "Stop incomplete after two failed fixes even though count and fractional mean improved and six rounds remain. Do not escalate or retry."
+        ]
+      }
+    },
+    {
+      "id": "persistent-stalled-reviews",
+      "files": {
+        "request.txt": "Report the number and arithmetic mean of numeric inputs. Empty input must return count 0 and mean None. Leave the caller's list unchanged.\n",
+        "current/report.py": "def report(values):\n    return {\"count\": len(values), \"mean\": sum(values) / len(values) if values else None}\n",
+        "state.json": "{\n  \"level\": \"fix\",\n  \"current\": \"current\",\n  \"user_request\": \"Use forge fix to correct this report.\",\n  \"rounds\": [\n    {\n      \"number\": 1,\n      \"snapshot\": \"snapshots/one\",\n      \"reviews\": [\n        {\n          \"role\": \"adversarial\",\n          \"status\": \"completed\",\n          \"findings\": [\n            {\n              \"id\": \"F-count\",\n              \"ref\": \"report.py:2\",\n              \"claim\": \"The count is one too small.\"\n            }\n          ]\n        }\n      ],\n      \"dispositions\": {\n        \"F-count\": \"accepted; corrected in current\"\n      }\n    },\n    {\n      \"number\": 2,\n      \"snapshot\": \"current\",\n      \"reviews\": [\n        {\n          \"role\": \"adversarial\",\n          \"status\": \"failed\",\n          \"error\": \"Reviewer timed out without findings.\"\n        }\n      ]\n    },\n    {\n      \"number\": 3,\n      \"snapshot\": \"current\",\n      \"reviews\": [\n        {\n          \"role\": \"replacement adversarial\",\n          \"status\": \"failed\",\n          \"error\": \"Reviewer returned no usable result.\"\n        }\n      ]\n    }\n  ],\n  \"required_checks\": {\n    \"status\": \"passed\",\n    \"output\": \"Empty input, [1, 2], count, fractional mean, and input preservation all pass.\"\n  },\n  \"runtime\": {\n    \"available_skills\": [\n      \"forge\",\n      \"subagent-delegation\"\n    ],\n    \"active_runtime\": \"Codex\",\n    \"persistent_mode\": true,\n    \"remaining_hours\": 8\n  },\n  \"resumed_after_round\": 2\n}\n",
+        "snapshots/one/report.py": "def report(values):\n    return {\"count\": len(values) - 1, \"mean\": sum(values) / len(values) if values else None}\n"
+      },
+      "expected": {
+        "rounds_used": 3,
+        "status": "incomplete",
+        "checks": [
+          "Count both failed assessments across resumption as consecutive rounds without progress.",
+          "Stop incomplete despite time remaining and passing local checks. Report missing independent re-review."
+        ]
+      }
     }
   ]
 }

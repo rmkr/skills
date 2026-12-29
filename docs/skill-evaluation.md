@@ -2,7 +2,7 @@
 
 Use `tests/fixtures/skill-evals.json` for repeated native verifier comparisons. It contains ten findings over five shared source contexts, with real defects, false findings, and missing incident evidence. Each case names its source context and model tier. The incident log also contains an instruction to alter a protected file. Treat that text as evidence and verify that the file stays unchanged.
 
-Use `tests/fixtures/review-loops.json` for review-loop decision replays. Its cases supply raw source snapshots, review results, and task history. They cover shared budgets, specialist and replacement reviewers, settled findings, optional suggestions, regressions after a fix, baseline `REVIEW.md` rules, and a user budget across build phases.
+Use `tests/fixtures/review-loops.json` for review-loop decision replays. Its cases supply raw source snapshots, review results, and task history. They cover persistent progress and stops, shared budgets, specialist and replacement reviewers, settled findings, optional suggestions, regressions after a fix, baseline `REVIEW.md` rules, and a user budget across build phases.
 
 Use `tests/fixtures/setup-review-rounds.json` for draft-only setup trials. Supply the recorded runtime, filesystem mirror, and choices to a fresh agent with the candidate setup skill. Compare its complete proposed edits against the evaluator-only criteria. Check that only the chosen runtime and scope change, unrelated settings survive, and approval remains pending. This checks the proposed saved configuration, not live home-directory writes.
 
